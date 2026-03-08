@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Para Cielito 💜</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌹</text></svg>"/>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Raleway:wght@300;400;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+[data-theme="dark"]{
+  --bg1:#0a0010;--bg2:#1a0028;--bg3:#0d0018;
+  --accent1:#c0392b;--accent2:#8e0000;--accent3:#ff6b6b;
+  --gold:#ffd700;--white:#fff;--text:rgba(255,255,255,0.88);
+  --glass:rgba(255,255,255,0.05);--glassBorder:rgba(192,57,43,0.3);
+  --cardBg:rgba(30,0,20,0.7);
+}
+[data-theme="light"]{
+  --bg1:#fff0f4;--bg2:#ffe0ea;--bg3:#ffd6e7;
+  --accent1:#e91e63;--accent2:#c2185b;--accent3:#ff4081;
+  --gold:#d4006e;--white:#3d0030;--text:rgba(60,0,40,0.9);
+  --glass:rgba(255,255,255,0.5);--glassBorder:rgba(233,30,99,0.4);
+  --cardBg:rgba(255,220,235,0.75);
+}
+
+html{scroll-behavior:smooth;width:100%;height:100%;overflow-x:hidden;}
+body{
+  background:var(--bg1);
+  font-family:'Raleway',sans-serif;
+  color:var(--text);
+  overflow-x:hidden;
+  overflow-y:scroll;
+  transition:background .5s,color .5s;
+  width:100%;
+  max-width:100vw;
+  scroll-snap-type:y mandatory;
+}
+.slide{
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+}
+
+#canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden;}
+.particle{position:absolute;bottom:-60px;font-size:1.2rem;animation:rise linear infinite;opacity:0;}
+@keyframes rise{0%{transform:translateY(0) rotate(0deg) scale(.8);opacity:0;}10%{opacity:.85;}90%{opacity:.5;}100%{transform:translateY(-110vh) rotate(720deg) scale(1.2);opacity:0;}}
+
+/* ══ TOP BAR — RESPONSIVE ══ */
+#topbar{
+  position:fixed;top:0;left:0;right:0;z-index:999;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:nowrap;gap:8px;
+  padding:8px 14px;
+  background:rgba(0,0,0,0.35);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--glassBorder);
+  transition:background .5s;
+  min-height:50px;
+}
+[data-theme="light"] #topbar{background:rgba(255,240,244,0.75);}
+
+.bar-title{
+  font-family:'Dancing Script',cursive;
+  font-size:clamp(.75rem,4vw,1.05rem);
+  color:var(--accent3);
+  letter-spacing:1px;
+  white-space:nowrap;
+  flex-shrink:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.bar-actions{
+  display:flex;
+  gap:6px;
+  align-items:center;
+  flex-shrink:0;
+}
+.bar-btn{
+  background:var(--glass);
+  border:1px solid var(--glassBorder);
+  color:var(--text);
+  font-size:clamp(.6rem,2.8vw,.78rem);
+  padding:6px 10px;
+  border-radius:50px;
+  cursor:pointer;
+  transition:all .3s;
+  backdrop-filter:blur(8px);
+  white-space:nowrap;
+  line-height:1.2;
+}
+.bar-btn:active,.bar-btn:hover{background:var(--accent1);color:#fff;border-color:transparent;}
+
+/* ══ MOBILE RESPONSIVE TOPBAR ══ */
+@media (max-width:768px){
+  .bar-actions{
+    display:none;
+  }
+}
+
+/* ══ FLOATING ACTION BUTTONS — MOBILE ONLY ══ */
+.fab-container{
+  display:none;
+  position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:995;
+  flex-direction:column;
+  gap:12px;
+  pointer-events:none;
+}
+
+.fab-btn{
+  width:54px;height:54px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--accent1),var(--accent3));
+  border:2px solid var(--gold);
+  color:#fff;
+  font-size:1.4rem;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .3s;
+  box-shadow:0 4px 16px rgba(192,57,43,.6);
+  pointer-events:auto;
+  backdrop-filter:blur(8px);
+}
+
+.fab-btn:active,.fab-btn:hover{
+  transform:scale(1.12);
+  box-shadow:0 6px 24px rgba(192,57,43,.9);
+}
+
+@media (max-width:768px){
+  .fab-container{
+    display:flex;
+  }
+}
+
+@media (max-width:480px){
+  .fab-container{
+    left:10px;top:50%;transform:translateY(-50%);gap:10px;
+  }
+  .fab-btn{
+    width:50px;height:50px;
+    font-size:1.2rem;
+    border:2px solid var(--gold);
+  }
+}
+
+/* ══ PROGRESS ══ */
+#progress{position:fixed;top:0;left:0;height:3px;width:0%;z-index:1000;
+  background:linear-gradient(90deg,var(--accent2),var(--accent1),var(--gold));
+  transition:width .2s;box-shadow:0 0 8px var(--accent1);}
+
+/* ══ NAV DOTS ══ */
+#dots{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:998;display:flex;flex-direction:column;gap:10px;}
+
+@media (max-width:768px){
+  #dots{display:none;}
+}
+.dot{width:9px;height:9px;border-radius:50%;cursor:pointer;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.3);transition:all .3s;}
+.dot.active{background:var(--accent1);border-color:var(--accent1);box-shadow:0 0 10px var(--accent1);transform:scale(1.3);}
+[data-theme="light"] .dot{background:rgba(0,0,0,0.15);border-color:rgba(0,0,0,0.2);}
+
+/* ══ SLIDES ══ */
+.slide{
+  position:relative;z-index:10;width:100%;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:80px 20px 80px;
+}
+
+@media (max-width:768px){
+  .slide{padding:70px 16px 70px;}
+}
+
+@media (max-width:480px){
+  .slide{padding:90px 12px 0.2px;}
+}
+#s1{background:radial-gradient(ellipse at 50% 40%,#3b0010 0%,#1a0028 50%,#0a0010 100%);}
+#s2{background:linear-gradient(180deg,#0a0010 0%,#200010 50%,#0a0010 100%);}
+#s3{background:radial-gradient(ellipse at 50% 60%,#2a000a 0%,#0a0010 100%);}
+#s4{background:linear-gradient(180deg,#0a0010 0%,#1a0028 60%,#0a0010 100%);}
+#s5{background:radial-gradient(ellipse at 50% 50%,#3b0010 0%,#1a0028 60%,#0a0010 100%);}
+[data-theme="light"] #s1{background:radial-gradient(ellipse at 50% 40%,#ffb3cc 0%,#ffe0ea 50%,#fff0f4 100%);}
+[data-theme="light"] #s2{background:linear-gradient(180deg,#fff0f4 0%,#ffd6e7 50%,#fff0f4 100%);}
+[data-theme="light"] #s3{background:radial-gradient(ellipse at 50% 60%,#ffe0ea 0%,#fff0f4 100%);}
+[data-theme="light"] #s4{background:linear-gradient(180deg,#fff0f4 0%,#ffe0ea 60%,#fff0f4 100%);}
+[data-theme="light"] #s5{background:radial-gradient(ellipse at 50% 50%,#ffb3cc 0%,#ffe0ea 60%,#fff0f4 100%);}
+
+/* ══ NAV ARROW ══ */
+.nav-arrow{
+  position:absolute;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--glass);border:1.5px solid var(--glassBorder);
+  backdrop-filter:blur(12px);color:var(--text);
+  width:48px;height:48px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;cursor:pointer;transition:all .3s;z-index:20;
+  animation:bounceBtn 2s infinite;
+}
+.nav-arrow:hover,.nav-arrow:active{background:var(--accent1);color:#fff;border-color:transparent;}
+@keyframes bounceBtn{0%,100%{bottom:24px;}50%{bottom:32px;}}
+
+@media (max-width:480px){
+  .nav-arrow{
+    width:40px;height:40px;
+    font-size:1.1rem;
+  }
+}
+
+.glow-orb{position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(192,57,43,0.2) 0%,transparent 70%);
+  animation:orbPulse 4s ease-in-out infinite;}
+@keyframes orbPulse{0%,100%{transform:scale(1);opacity:.5;}50%{transform:scale(1.2);opacity:1;}}
+
+/* ══ HERO ══ */
+.hero-eyebrow{font-size:clamp(.65rem,2.5vw,.78rem);letter-spacing:4px;text-transform:uppercase;color:var(--accent3);margin-bottom:14px;animation:fadeD .8s ease both;}
+.hero-title{font-family:'Great Vibes',cursive;font-size:clamp(2.6rem,10vw,7rem);
+  background:linear-gradient(135deg,var(--accent3),var(--accent1),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-align:center;line-height:1.05;
+  filter:drop-shadow(0 0 22px rgba(192,57,43,.7));animation:fadeD .8s .2s ease both;}
+.hero-name{font-family:'Dancing Script',cursive;font-size:clamp(1.8rem,7vw,4.5rem);
+  color:var(--gold);text-align:center;margin-top:8px;
+  text-shadow:0 0 24px rgba(255,215,0,.6);animation:fadeD .8s .4s ease both;}
+.hero-sub{font-size:clamp(.75rem,2.5vw,.9rem);letter-spacing:2px;color:var(--text);margin-top:16px;text-align:center;animation:fadeD .8s .6s ease both;opacity:.7;}
+.badge{display:inline-flex;align-items:center;gap:8px;
+  background:var(--glass);border:1px solid var(--glassBorder);
+  backdrop-filter:blur(12px);padding:7px 18px;border-radius:50px;
+  font-size:clamp(.7rem,2.5vw,.8rem);letter-spacing:1px;margin-top:24px;
+  animation:fadeD .8s .8s ease both;color:var(--accent3);}
+@keyframes fadeD{from{opacity:0;transform:translateY(-28px);}to{opacity:1;transform:translateY(0);}}
+
+/* ══ PHOTO ══ */
+.photo-wrap{position:relative;margin-bottom:30px;}
+.ring-outer{position:absolute;inset:-16px;border-radius:50%;
+  background:conic-gradient(var(--accent1),var(--accent3),var(--gold),var(--accent1));
+  animation:spin 3.5s linear infinite;z-index:-1;}  
+.ring-inner{position:absolute;inset:-7px;border-radius:50%;
+  background:conic-gradient(var(--gold),var(--accent1),var(--accent3),var(--gold));
+  animation:spin 6s linear infinite reverse;z-index:-1;opacity:.6;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.photo-img,.photo-ph{width:clamp(160px,42vw,260px);height:clamp(160px,42vw,260px);border-radius:50%;display:block;border:5px solid var(--bg1);}
+.photo-img{object-fit:cover;}
+.photo-ph{background:linear-gradient(135deg,var(--accent2),var(--accent1));display:flex;align-items:center;justify-content:center;font-size:4rem;}
+
+/* ══ TYPOGRAPHY ══ */
+.s-title{font-family:'Great Vibes',cursive;font-size:clamp(2rem,7vw,4.2rem);
+  background:linear-gradient(135deg,var(--accent3),var(--accent1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-align:center;filter:drop-shadow(0 0 12px rgba(192,57,43,.5));margin-bottom:8px;}
+.s-text{font-size:clamp(.85rem,2.8vw,1.1rem);color:var(--text);text-align:center;max-width:560px;line-height:1.95;padding:0 4px;}
+.divider{width:90px;height:2px;margin:20px auto;background:linear-gradient(90deg,transparent,var(--accent1),var(--gold),transparent);}
+
+/* ══ ENVELOPE ══ */
+.env-wrap{cursor:pointer;perspective:1000px;margin:10px 0;}
+.envelope{width:clamp(260px,80vw,480px);height:clamp(180px,52vw,340px);position:relative;transition:transform .4s;}
+.env-wrap:hover .envelope{transform:rotateX(-4deg) scale(1.03);}
+.env-body{width:100%;height:100%;background:linear-gradient(135deg,#2d0008,#7b0020);border-radius:14px;position:relative;overflow:hidden;
+  box-shadow:0 0 50px rgba(192,57,43,.4),0 20px 60px rgba(0,0,0,.5);}
+.env-flap{position:absolute;top:0;left:0;right:0;height:50%;
+  background:linear-gradient(135deg,#3d000f,#b00025);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transition:transform .7s,opacity .4s;transform-origin:top center;}
+.env-wrap.open .env-flap{transform:rotateX(-180deg);opacity:0;}
+.env-seal{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);
+  font-size:2.5rem;transition:all .4s;filter:drop-shadow(0 0 12px rgba(255,107,107,.8));}
+.env-wrap.open .env-seal{opacity:0;transform:translate(-50%,-250%);}
+.env-hint{position:absolute;bottom:12px;width:100%;text-align:center;font-size:.7rem;color:rgba(255,255,255,.45);letter-spacing:2px;}
+
+/* ══ LETTER ══ */
+.letter{display:none;flex-direction:column;align-items:center;
+  background:var(--cardBg);backdrop-filter:blur(22px);
+  border:1px solid var(--glassBorder);border-radius:20px;
+  padding:clamp(20px,5vw,48px) clamp(18px,5vw,44px);
+  max-width:580px;width:92%;
+  box-shadow:0 0 60px rgba(192,57,43,.2),0 30px 80px rgba(0,0,0,.4);
+  animation:letterIn .8s ease both;}
+@keyframes letterIn{from{opacity:0;transform:translateY(50px)scale(.95);}to{opacity:1;transform:translateY(0)scale(1);}}
+.letter.show{display:flex;}
+.l-head{font-family:'Dancing Script',cursive;font-size:clamp(1.1rem,4vw,1.5rem);color:var(--gold);margin-bottom:18px;text-align:center;}
+.l-body{font-size:clamp(.82rem,2.5vw,1.05rem);color:var(--text);line-height:2.1;text-align:center;font-style:italic;}
+.l-body .hi{color:var(--accent3);font-style:normal;font-weight:700;}
+.l-sign{font-family:'Great Vibes',cursive;font-size:clamp(1.6rem,5vw,2.2rem);color:var(--accent1);margin-top:22px;filter:drop-shadow(0 0 8px rgba(192,57,43,.5));}
+
+/* ══ TYPEWRITER ══ */
+.tw-box{min-height:80px;display:flex;align-items:center;justify-content:center;max-width:700px;text-align:center;padding:0 8px;}
+#tw{font-family:'Dancing Script',cursive;font-size:clamp(1.2rem,5vw,2.6rem);
+  background:linear-gradient(135deg,var(--accent3),var(--accent1),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 12px rgba(192,57,43,.5));}
+.cur{color:var(--accent1);animation:blink .7s steps(1) infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* ══ TIMELINE ══ */
+.timeline{width:100%;max-width:540px;margin-top:14px;padding:0 4px;}
+.tl-item{display:flex;gap:14px;align-items:flex-start;margin-bottom:24px;
+  opacity:0;transform:translateX(-30px);transition:all .7s ease;}
+.tl-item.show{opacity:1;transform:translateX(0);}
+.tl-icon{width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent2),var(--accent1));
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  box-shadow:0 0 16px rgba(192,57,43,.5);}
+.tl-content h4{font-family:'Dancing Script',cursive;font-size:clamp(1rem,3.5vw,1.15rem);color:var(--gold);}
+.tl-content p{font-size:clamp(.78rem,2.5vw,.88rem);color:var(--text);opacity:.8;margin-top:4px;line-height:1.6;}
+
+/* ══ FINAL ══ */
+.final-title{font-family:'Great Vibes',cursive;font-size:clamp(2.6rem,11vw,6.5rem);
+  background:linear-gradient(135deg,var(--gold),var(--accent3),var(--accent1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-align:center;line-height:1.15;animation:glowP 2.5s ease-in-out infinite;}
+@keyframes glowP{0%,100%{filter:drop-shadow(0 0 14px rgba(255,215,0,.4));}50%{filter:drop-shadow(0 0 36px rgba(192,57,43,.9));}}
+.final-sub{font-family:'Dancing Script',cursive;font-size:clamp(1.1rem,4vw,2.1rem);color:var(--text);margin-top:12px;text-align:center;opacity:.8;}
+.petals-c{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;}
+.petal{position:absolute;font-size:1.2rem;animation:fall linear infinite;opacity:0;}
+@keyframes fall{0%{transform:translateY(-40px)rotate(0deg);opacity:0;}10%{opacity:.9;}100%{transform:translateY(110vh)rotate(540deg);opacity:0;}}
+
+/* ══ REVEAL ══ */
+.reveal{opacity:0;transform:translateY(40px);transition:all .8s ease;}
+.reveal.on{opacity:1;transform:translateY(0);}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg1);}
+::-webkit-scrollbar-thumb{background:var(--accent1);border-radius:3px;}
+
+/* ══ TUTORIAL/ONBOARDING ══ */
+.tutorial-overlay{position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.7);z-index:10000;display:flex;
+  align-items:center;justify-content:center;backdrop-filter:blur(4px);
+  opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;}
+.tutorial-overlay.show{opacity:1;visibility:visible;}
+
+.tutorial-modal{background:var(--bg2);border:2px solid var(--glassBorder);
+  border-radius:20px;padding:40px;max-width:520px;width:90%;
+  text-align:center;box-shadow:0 0 60px rgba(192,57,43,.5);
+  backdrop-filter:blur(22px);animation:slideUp .5s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+
+.tutorial-title{font-family:'Dancing Script',cursive;font-size:2rem;
+  color:var(--accent3);margin-bottom:16px;}
+.tutorial-text{font-size:1.05rem;color:var(--text);line-height:1.8;
+  margin-bottom:28px;opacity:.9;}
+.tutorial-step{margin:20px 0;padding:14px;background:rgba(192,57,43,.1);
+  border-left:4px solid var(--accent1);border-radius:8px;text-align:left;}
+.tutorial-step-num{display:inline-block;background:var(--accent1);
+  color:#fff;width:30px;height:30px;border-radius:50%;
+  text-align:center;line-height:30px;font-weight:700;margin-right:10px;}
+.tutorial-step-text{font-size:.95rem;color:var(--text);}
+
+.tutorial-buttons{display:flex;gap:12px;justify-content:center;margin-top:32px;}
+.tutorial-btn{padding:10px 24px;border-radius:50px;border:none;
+  font-size:.95rem;font-weight:600;cursor:pointer;transition:all .3s;}
+.btn-skip{background:rgba(192,57,43,.2);color:var(--text);border:1px solid var(--glassBorder);}
+.btn-skip:hover{background:rgba(192,57,43,.3);}
+.btn-start{background:linear-gradient(135deg,var(--accent1),var(--accent3));
+  color:#fff;border:none;}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(192,57,43,.6);}
+
+/* SPOTLIGHT POPOVER */
+.spotlight{position:fixed;z-index:9999;pointer-events:none;}
+.spotlight-bg{position:fixed;top:0;left:0;right:0;bottom:0;
+  --r:50px;box-shadow:0 0 0 9999px rgba(0,0,0,0.85),
+  inset 0 0 0 var(--r) rgba(0,0,0,0);z-index:9998;
+  transition:all .4s ease;opacity:0;visibility:hidden;}
+.spotlight-bg.show{opacity:1;visibility:visible;}
+
+.popover{position:fixed;z-index:10001;background:var(--cardBg);
+  border:2px solid var(--accent1);border-radius:12px;
+  padding:16px 20px;max-width:280px;text-align:center;
+  box-shadow:0 0 30px rgba(192,57,43,.6);
+  opacity:0;transform:translateY(-20px);
+  transition:all .4s ease;pointer-events:auto;}
+.popover.show{opacity:1;transform:translateY(0);visibility:visible;}
+.popover-title{font-family:'Dancing Script',cursive;font-size:1.2rem;
+  color:var(--accent3);margin-bottom:8px;font-weight:700;}
+.popover-text{font-size:.9rem;color:var(--text);line-height:1.6;margin-bottom:12px;}
+.popover-buttons{display:flex;gap:8px;justify-content:center;}
+.popover-btn{padding:6px 14px;border-radius:6px;border:none;
+  font-size:.85rem;background:var(--accent1);color:#fff;
+  cursor:pointer;transition:all .3s;}
+.popover-btn:hover{background:var(--accent3);}
+.popover-btn.skip{background:transparent;border:1px solid var(--accent1);
+  color:var(--accent1);}
+.popover-btn.skip:hover{background:rgba(192,57,43,.1);}
+
+/* POPOVER RESPONSIVE */
+@media (max-width:768px){
+  .popover{max-width:180px;padding:12px 14px;font-size:.85rem;}
+  .popover-title{font-size:1rem;margin-bottom:6px;}
+  .popover-text{font-size:.8rem;line-height:1.4;margin-bottom:10px;}
+  .popover-btn{padding:5px 10px;font-size:.75rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- TUTORIAL/ONBOARDING -->
+<div class="tutorial-overlay" id="tutorialOverlay">
+  <div class="tutorial-modal">
+    <h2 class="tutorial-title">¡Bienvenido! 💜</h2>
+    <p class="tutorial-text">Te mostraré cómo personalizar tu experiencia en esta página especial.</p>
+    
+    <div class="tutorial-step">
+      <span class="tutorial-step-num">1</span>
+      <span class="tutorial-step-text">Cambia entre <strong>modo oscuro y claro</strong> para tu comodidad</span>
+    </div>
+    <div class="tutorial-step">
+      <span class="tutorial-step-num">2</span>
+      <span class="tutorial-step-text">Activa la <strong>música</strong> para acompañar tu experiencia</span>
+    </div>
+    
+    <div class="tutorial-buttons">
+      <button class="tutorial-btn btn-skip" onclick="skipTutorial()">Saltar</button>
+      <button class="tutorial-btn btn-start" onclick="startTutorial()">Comenzar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SPOTLIGHT POPOVER -->
+<div class="spotlight-bg" id="spotlightBg"></div>
+<div class="popover" id="popover">
+  <div class="popover-title" id="popoverTitle"></div>
+  <p class="popover-text" id="popoverText"></p>
+  <div class="popover-buttons">
+    <button class="popover-btn" id="popoverNext">Siguiente</button>
+    <button class="popover-btn skip" onclick="skipTutorial()">Saltar</button>
+  </div>
+</div>
+
+<audio id="music" loop><source src="audio/musica.mp3" type="audio/mpeg"/></audio>
+<div id="progress"></div>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <span class="bar-title">💌 Para Cielito</span>
+  <div class="bar-actions">
+    <button class="bar-btn" onclick="toggleTheme()" id="themeBtn">☀️ Claro</button>
+    <button class="bar-btn" onclick="toggleMusic()" id="musicBtn">🎵 Música</button>
+  </div>
+</div>
+
+<!-- NAV DOTS -->
+<div id="dots">
+  <div class="dot active" onclick="goTo(0)"></div>
+  <div class="dot" onclick="goTo(1)"></div>
+  <div class="dot" onclick="goTo(2)"></div>
+  <div class="dot" onclick="goTo(3)"></div>
+  <div class="dot" onclick="goTo(4)"></div>
+</div>
+
+<canvas id="canvas"></canvas>
+<div class="particles" id="parts"></div>
+
+<!-- FLOATING ACTION BUTTONS FOR MOBILE -->
+<div class="fab-container">
+  <button class="fab-btn" onclick="toggleTheme()" id="fabThemeBtn" title="Cambiar tema">☀️</button>
+  <button class="fab-btn" onclick="toggleMusic()" id="fabMusicBtn" title="Música">🎵</button>
+</div>
+
+<!-- SLIDE 1: HERO -->
+<section class="slide" id="s1">
+  <div class="glow-orb" style="width:500px;height:500px;left:50%;top:50%;transform:translate(-50%,-50%);"></div>
+  <p class="hero-eyebrow">✦ 8 de Marzo · 2026 ✦</p>
+  <h1 class="hero-title">Feliz Día de la Mujer</h1>
+  <h2 class="hero-name">Cielito 🌹</h2>
+  <p class="hero-sub">Para la mujer más especial del universo entero</p>
+  <div class="badge">✨ Maricielo · La mejor ✨</div>
+  <div class="nav-arrow" onclick="goTo(1)">↓</div>
+</section>
+
+<!-- SLIDE 2: FOTO -->
+<section class="slide" id="s2">
+  <div class="photo-wrap reveal">
+    <div class="ring-outer"></div>
+    <div class="ring-inner"></div>
+    <!-- Para agregar foto: descomenta la siguiente línea -->
+    <img src="img/foto.jpg" alt="Maricielo" class="photo-img"/>
+    <div class="photo-ph">🌹</div>
+  </div>
+  <h2 class="s-title reveal">Maricielo</h2>
+  <div class="divider reveal"></div>
+  <p class="s-text reveal">Hay mujeres que con solo existir hacen que el mundo tenga más sentido.<br/>Tú, <strong>Cielito</strong>, eres una de ellas.<br/>Gracias por ser tan increíble, tan valiente, tan tú.</p>
+  <div class="nav-arrow" onclick="goTo(2)">↓</div>
+</section>
+
+<!-- SLIDE 3: CARTA -->
+<section class="slide" id="s3">
+  <h2 class="s-title reveal">Una carta para ti</h2>
+  <div class="divider reveal"></div>
+  <div class="reveal" style="width:100%;display:flex;justify-content:center;">
+    <div class="env-wrap" id="envW" onclick="openLetter()">
+      <div class="envelope">
+        <div class="env-body">
+          <div class="env-flap"></div>
+          <div class="env-seal">💌</div>
+          <p class="env-hint">Toca para abrir 🌹</p>
+        </div>
+      </div>
+    </div>
+    <div class="letter" id="letter">
+      <p class="l-head">Para ti Cielito,</p>
+      <p class="l-body">
+        No existe palabra suficientemente hermosa para describir lo que eres.<br/><br/>
+        Eres <span class="hi">luz</span> cuando todo está oscuro,
+        eres <span class="hi">calma</span> cuando el mundo se acelera,
+        eres <span class="hi">fuerza</span> en cada momento sin siquiera darte cuenta.<br/><br/>
+        Hoy, en el <span class="hi">Día Internacional de la Mujer</span>,
+        quiero que sepas que mujeres como tú, <span class="hi">Maricielo</span>,
+        son las que hacen que valga la pena todo.<br/><br/>
+        Gracias por cada sonrisa que me regalas,<br/>
+        por cada mirada, por cada instante compartido,<br/>
+        y por ser, simplemente, <span class="hi">tú</span>.
+      </p>
+      <div class="divider"></div>
+      <p class="l-sign">Con todo mi corazón para tii💜</p>
+    </div>
+  </div>
+  <div class="nav-arrow" onclick="goTo(3)">↓</div>
+</section>
+
+<!-- SLIDE 4: TYPEWRITER + TIMELINE -->
+<section class="slide" id="s4">
+  <h2 class="s-title reveal">Lo que eres para mí</h2>
+  <div class="divider reveal"></div>
+  <div class="tw-box reveal"><p id="tw"></p><span class="cur">|</span></div>
+  <div class="divider reveal"></div>
+  <div class="timeline reveal">
+    <div class="tl-item" id="tl0">
+      <div class="tl-icon">🌟</div>
+      <div class="tl-content"><h4>Mi mayor admiración</h4><p>Eres una mujer que inspira con cada paso que das, con cada decisión valiente.</p></div>
+    </div>
+    <div class="tl-item" id="tl1">
+      <div class="tl-icon">🌹</div>
+      <div class="tl-content"><h4>Mi calma favorita</h4><p>Cuando estás cerca, todo el ruido del mundo desaparece. Eres mi paz.</p></div>
+    </div>
+    <div class="tl-item" id="tl2">
+      <div class="tl-icon">💫</div>
+      <div class="tl-content"><h4>Mi razón de sonreír</h4><p>Hay días que empiezan bien solo porque sé que existes, Cielito.</p></div>
+    </div>
+    <div class="tl-item" id="tl3">
+      <div class="tl-icon">❤️</div>
+      <div class="tl-content"><h4>Mi persona especial</h4><p>No hay palabras que alcancen para decirte cuánto significas para mí y para el mundo entero.</p></div>
+    </div>
+  </div>
+  <div class="nav-arrow" onclick="goTo(4)">↓</div>
+</section>
+
+<!-- SLIDE 5: FINAL -->
+<section class="slide" id="s5">
+  <div class="petals-c" id="petalsC"></div>
+  <div class="glow-orb" style="width:600px;height:600px;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.8;"></div>
+  <h2 class="final-title reveal">Feliz Día,<br/>Cielito 🌹</h2>
+  <p class="final-sub reveal">Hoy y siempre, contigo 💜</p>
+  <div class="divider reveal"></div>
+  <p class="s-text reveal" style="font-size:.82rem;opacity:.5;">con todo el corazón❤️ · para Maricielo ✨</p>
+  <p class="s-text reveal" style="font-size:.82rem;opacity:.5;">De:    Roni</p>
+</section>
+
+<script>
+/* STARS */
+const cv=document.getElementById('canvas'),cx=cv.getContext('2d');
+let stars=[];
+function resize(){cv.width=innerWidth;cv.height=innerHeight;}
+function mkStars(){stars=[];for(let i=0;i<240;i++)stars.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.6+.3,a:Math.random(),da:Math.random()*.007+.002});}
+function drawStars(){cx.clearRect(0,0,cv.width,cv.height);stars.forEach(s=>{s.a+=s.da;if(s.a>1||s.a<0)s.da*=-1;cx.beginPath();cx.arc(s.x,s.y,s.r,0,Math.PI*2);cx.fillStyle=`rgba(255,255,255,${s.a})`;cx.fill();});requestAnimationFrame(drawStars);}
+resize();mkStars();drawStars();
+window.addEventListener('resize',()=>{resize();mkStars();});
+
+/* PARTICLES */
+const pc=document.getElementById('parts');
+const darkE=['🌹','💜','💕','✨','💫','❤️','🌺','⭐'];
+const lightE=['🌸','💗','🌷','✨','💕','🌺','💖','⭐'];
+function mkP(){
+  const t=document.documentElement.getAttribute('data-theme');
+  const pool=t==='light'?lightE:darkE;
+  const h=document.createElement('div');h.className='particle';
+  h.textContent=pool[Math.floor(Math.random()*pool.length)];
+  h.style.left=Math.random()*100+'vw';
+  h.style.fontSize=(Math.random()*1.1+.7)+'rem';
+  const d=Math.random()*8+5;h.style.animationDuration=d+'s';
+  h.style.animationDelay=Math.random()*2+'s';
+  pc.appendChild(h);setTimeout(()=>h.remove(),(d+3)*1000);
+}
+setInterval(mkP,550);
+
+/* MUSIC */
+const audio=document.getElementById('music');let playing=false;
+function toggleMusic(){
+  playing=!playing;
+  playing?audio.play():audio.pause();
+  document.getElementById('musicBtn').textContent=playing?'🔇 Silencio':'🎵 Música';
+  document.getElementById('fabMusicBtn').textContent=playing?'🔇':'🎵';
+}
+
+/* THEME */
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('themeBtn').textContent=isDark?'🌙 Oscuro':'☀️ Claro';
+  document.getElementById('fabThemeBtn').textContent=isDark?'🌙':'☀️';
+}
+
+/* NAV */
+const slides=['s1','s2','s3','s4','s5'];let current=0;
+function goTo(i){
+  if(i>=0 && i<slides.length){
+    document.getElementById(slides[i]).scrollIntoView({behavior:'smooth',block:'start'});
+    current=i;
+    updateDots();
+  }
+}
+function updateDots(){
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===current));
+}
+window.addEventListener('scroll',()=>{
+  const sc=window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;
+  document.getElementById('progress').style.width=sc+'%';
+  slides.forEach((id,i)=>{
+    const r=document.getElementById(id).getBoundingClientRect();
+    if(r.top<window.innerHeight/3 && r.bottom>window.innerHeight/3){
+      current=i;
+      updateDots();
+    }
+  });
+});
+
+/* REVEAL */
+const ro=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on');});},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* TIMELINE */
+const tro=new IntersectionObserver(en=>{en.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show');});},{threshold:.15});
+document.querySelectorAll('.tl-item').forEach((el,i)=>{el.style.transitionDelay=i*.18+'s';tro.observe(el);});
+
+/* ENVELOPE */
+function openLetter(){
+  const w=document.getElementById('envW'),l=document.getElementById('letter');
+  w.classList.add('open');setTimeout(()=>{w.style.display='none';l.classList.add('show');},750);
+}
+
+/* TYPEWRITER */
+const phrases=['Eres mi lugar favorito en el mundo 🌹','Mujer fuerte, hermosa, increíble... Maricielo 💜','Tu sonrisa es la canción que más me gusta ✨','Feliz Día, Cielito, hoy y siempre 💕','Eres la razón de mis mejores momentos ❤️','Gracias por existir y brillar tanto 🌟'];
+let pi=0,ci=0,del=false;const tw=document.getElementById('tw');
+function type(){
+  const f=phrases[pi];
+  if(!del){tw.textContent=f.slice(0,ci+1);ci++;if(ci===f.length){del=true;setTimeout(type,2400);return;}}
+  else{tw.textContent=f.slice(0,ci-1);ci--;if(ci===0){del=false;pi=(pi+1)%phrases.length;setTimeout(type,500);return;}}
+  setTimeout(type,del?38:68);
+}
+type();
+
+/* PETALS */
+const petC=document.getElementById('petalsC');
+const petArr=['🌸','🌺','🌹','🌷','💮'];
+function mkPetal(){const p=document.createElement('div');p.className='petal';p.textContent=petArr[Math.floor(Math.random()*petArr.length)];p.style.left=Math.random()*100+'vw';p.style.fontSize=(Math.random()*.8+.7)+'rem';const d=Math.random()*6+5;p.style.animationDuration=d+'s';p.style.animationDelay=Math.random()*2+'s';petC.appendChild(p);setTimeout(()=>p.remove(),(d+3)*1000);}
+setInterval(mkPetal,380);
+
+/* ══ TUTORIAL/ONBOARDING ══ */
+const tutorialData=[
+  {
+    target:'themeBtn',
+    targetMobile:'fabThemeBtn',
+    title:'🌙 Cambiar Tema',
+    text:'Haz clic aquí para cambiar entre modo oscuro y claro.',
+    offset:{top:-80,left:0},
+    offsetMobile:{top:-10,left:70}
+  },
+  {
+    target:'musicBtn',
+    targetMobile:'fabMusicBtn',
+    title:'🎵 Activar Música',
+    text:'Toca aquí para escuchar la música especial.',
+    offset:{top:-80,left:0},
+    offsetMobile:{top:45,left:70}
+  }
+];
+let tutStep=0,inTutorial=false;
+
+function isMobile(){
+  return window.innerWidth<=768;
+}
+
+function showTutorialModal(){
+  const modal=document.getElementById('tutorialOverlay');
+  modal.classList.add('show');
+  inTutorial=true;
+}
+
+function skipTutorial(){
+  document.getElementById('tutorialOverlay').classList.remove('show');
+  document.getElementById('spotlightBg').classList.remove('show');
+  document.getElementById('popover').classList.remove('show');
+  localStorage.setItem('tutorialSeen','true');
+  inTutorial=false;
+  tutStep=0;
+}
+
+function startTutorial(){
+  document.getElementById('tutorialOverlay').classList.remove('show');
+  setTimeout(()=>showPopover(0),300);
+}
+
+function showPopover(step){
+  if(step>=tutorialData.length){
+    skipTutorial();
+    return;
+  }
+  tutStep=step;
+  const data=tutorialData[step];
+  const mobile=isMobile();
+  const targetId=mobile?data.targetMobile:data.target;
+  const target=document.getElementById(targetId);
+  const rect=target.getBoundingClientRect();
+  const offset=mobile?data.offsetMobile:data.offset;
+  
+  const popover=document.getElementById('popover');
+  document.getElementById('popoverTitle').textContent=data.title;
+  document.getElementById('popoverText').textContent=data.text;
+  
+  if(mobile){
+    popover.style.top=(rect.top+offset.top)+'px';
+    popover.style.left=(rect.left+rect.width+offset.left)+'px';
+    popover.style.transform='translate(0,-50%)';
+  }else{
+    popover.style.top=(rect.top+offset.top)+'px';
+    popover.style.left=(rect.left+rect.width/2+offset.left)+'px';
+    popover.style.transform='translate(-50%,0)';
+  }
+  
+  document.getElementById('spotlightBg').style.setProperty('--r','60px');
+  document.getElementById('spotlightBg').style.left=rect.left+'px';
+  document.getElementById('spotlightBg').style.top=rect.top+'px';
+  document.getElementById('spotlightBg').style.width=rect.width+'px';
+  document.getElementById('spotlightBg').style.height=rect.height+'px';
+  
+  document.getElementById('spotlightBg').classList.add('show');
+  popover.classList.add('show');
+  
+  document.getElementById('popoverNext').onclick=()=>{showPopover(step+1);};
+}
+
+window.addEventListener('load',()=>{
+  if(!localStorage.getItem('tutorialSeen')){
+    setTimeout(showTutorialModal,1000);
+  }
+});
+</script>
+</body>
+</html>
